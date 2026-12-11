@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit credentials)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Build & tool outputs
+dist/
+.vercel/
+*.log
+.DS_Store
