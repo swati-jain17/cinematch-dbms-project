@@ -16,10 +16,32 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      origin.startsWith('http://localhost:') ||
+      origin.startsWith('http://127.0.0.1:') ||
+      origin.endsWith('.vercel.app')
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
   credentials: true
 }));
 app.use(express.json());
+
+let seededPromise = null;
+app.use(async (req, res, next) => {
+  if (!seededPromise) {
+    seededPromise = ensureDefaultUsers().catch((err) => {
+      seededPromise = null;
+      console.error('Seed check skipped:', err.message);
+    });
+  }
+  await seededPromise;
+  next();
+});
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -62,4 +84,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

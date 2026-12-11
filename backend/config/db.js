@@ -3,10 +3,11 @@ require('dotenv').config();
 
 /**
  * Shared MySQL connection pool for cinematch_db.
- * Reads credentials exclusively from environment variables.
+ * Supports local MySQL as well as cloud MySQL (DB_PORT, DB_SSL=true).
  */
-const pool = mysql.createPool({
+const poolConfig = {
   host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'cinematch_db',
@@ -14,7 +15,13 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   decimalNumbers: true
-});
+};
+
+if (process.env.DB_SSL === 'true') {
+  poolConfig.ssl = { rejectUnauthorized: false };
+}
+
+const pool = mysql.createPool(poolConfig);
 
 /**
  * Verifies database connectivity on server startup.
