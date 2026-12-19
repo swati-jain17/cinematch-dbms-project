@@ -14,7 +14,8 @@ const poolConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  decimalNumbers: true
+  decimalNumbers: true,
+  allowPublicKeyRetrieval: process.env.DB_SSL !== 'true'
 };
 
 if (process.env.DB_SSL === 'true') {
